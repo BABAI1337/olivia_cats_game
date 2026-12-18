@@ -29,11 +29,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
       - name: Install Buildozer
         run: |
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install buildozer cython==0.29.36
+
+      - name: Fix Android Build Tools version
+        run: |
+          P4A_DIR=$(python -c "import pythonforandroid, os; print(os.path.dirname(pythonforandroid.__file__))")
+          grep -RIl "38.0.0rc2" "$P4A_DIR" | xargs -r sed -i 's/38.0.0rc2/35.0.0/g'
 
       - name: Build APK
         run: buildozer -v android debug
