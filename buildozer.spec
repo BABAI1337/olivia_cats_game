@@ -11,6 +11,7 @@ fullscreen = 1
 # Разрешения не нужны: игра работает офлайн.
 android.permissions =
 android.api = 34
+android.build_tools_version = 35.0.0
 android.minapi = 23
 android.ndk = 25b
 android.archs = arm64-v8a, armeabi-v7a
