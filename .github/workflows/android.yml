@@ -10,6 +10,7 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     timeout-minutes: 90
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,37 +30,37 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
       - name: Install Buildozer
         run: |
           python -m pip install --upgrade pip setuptools wheel
-          python -m pip install buildozer cython==0.29.36
+          python -m pip install buildozer==1.5.0 cython==0.29.36
 
-      - name: Fix Android Build Tools version
+      - name: Show build environment
         run: |
-          python - <<'PY'
-          from pathlib import Path
-          import buildozer.targets.android as android
-
-          path = Path(android.__file__)
-          source = path.read_text()
-
-          old = "if not line.strip().startswith('build-tools;'):"
-          new = "if not line.strip().startswith('build-tools;') or 'rc' in line.strip():"
-
-          if old not in source:
-              raise SystemExit("Could not find Build Tools version filter")
-
-          path.write_text(source.replace(old, new))
-          print("Preview Build Tools versions excluded")
-          PY
+          python --version
+          buildozer --version
+          java -version
 
       - name: Build APK
-        run: buildozer -v android debug
+        run: |
+          set -o pipefail
+          buildozer -v android debug 2>&1 | tee buildozer.log
+
+      - name: Upload full build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: olivia-build-log
+          path: buildozer.log
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: olivia-android-debug-apk
           path: bin/*.apk
           if-no-files-found: error
-
+          retention-days: 14
