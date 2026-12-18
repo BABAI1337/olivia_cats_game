@@ -36,8 +36,22 @@ jobs:
 
       - name: Fix Android Build Tools version
         run: |
-          P4A_DIR=$(python -c "import pythonforandroid, os; print(os.path.dirname(pythonforandroid.__file__))")
-          grep -RIl "38.0.0rc2" "$P4A_DIR" | xargs -r sed -i 's/38.0.0rc2/35.0.0/g'
+          python - <<'PY'
+          from pathlib import Path
+          import buildozer.targets.android as android
+
+          path = Path(android.__file__)
+          source = path.read_text()
+
+          old = "if not line.strip().startswith('build-tools;'):"
+          new = "if not line.strip().startswith('build-tools;') or 'rc' in line.strip():"
+
+          if old not in source:
+              raise SystemExit("Could not find Build Tools version filter")
+
+          path.write_text(source.replace(old, new))
+          print("Preview Build Tools versions excluded")
+          PY
 
       - name: Build APK
         run: buildozer -v android debug
