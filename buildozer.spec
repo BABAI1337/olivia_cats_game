@@ -5,7 +5,8 @@ package.domain = org.babai
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,wav,ogg,mp3,txt
 version = 1.0.0
-requirements = python3,kivy
+requirements = python3==3.11.5,hostpython3==3.11.5,kivy==2.3.0
+p4a.branch = v2024.01.21
 orientation = portrait
 fullscreen = 1
 # Разрешения не нужны: игра работает офлайн.
